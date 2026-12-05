@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-import os
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -417,8 +416,6 @@ class SupportWorkflow:
             raise Denied(
                 "Real administration is disabled in this engagement configuration."
             )
-        if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-            raise Denied("Audit-only mode blocks repair proposals and execution.")
         timeout = body.get("timeout_seconds", 60)
         if type(timeout) is not int or not 5 <= timeout <= 300:
             raise ValueError("timeout_seconds must be between 5 and 300")
@@ -494,10 +491,8 @@ class SupportWorkflow:
             or payload["evidence_digest"] != digest(case["evidence"])
         ):
             raise Conflict("Repair scope or evidence changed.")
-        if (
-            not config.simulation and not config.administration_enabled
-        ) or os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-            raise Denied("Administration is disabled or audit-only mode is active.")
+        if not config.simulation and not config.administration_enabled:
+            raise Denied("Administration is disabled for this engagement.")
         return config
 
     def decide(self, actor, client, ident, body, approve):

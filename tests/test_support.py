@@ -187,16 +187,6 @@ async def test_changed_script_cannot_keep_approval_and_approver_must_remain_enab
         s.support.propose(tech, "northstar-demo", case["id"], proposal(case))
 
 
-async def test_audit_only_blocks_administration_but_preserves_investigation(
-    support, monkeypatch
-):
-    s, _, tech, _, _ = support
-    monkeypatch.setenv("REMOTE_FLEET_AGENT_AUDIT_ONLY", "1")
-    case = await investigated(s, tech, "outlook")
-    with pytest.raises(Denied):
-        proposed(s, tech, case)
-
-
 async def test_case_claim_is_atomic_across_controllers(support):
     s, owner, tech, directory, _ = support
     case = decision(s, owner, proposed(s, tech, await investigated(s, tech)))

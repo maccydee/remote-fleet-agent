@@ -17,7 +17,7 @@ If curl or OpenSSH Server is missing, the script requests sudo and installs the 
 
 The target must reach the controller's temporary private-network HTTPS listener, and the controller must reach target SSH. The kit verifies the controller's embedded public TLS certificate; the controller pins the returned Ed25519 host key before registration. Target addresses come from the observed callback connection. The dashboard stays on loopback. Public forwarding and NAT relays are unsupported.
 
-Existing manually configured Linux targets remain supported. Creating a kit does not enable general administration or bypass repair approval. Simulated clients and audit-only mode reject real enrollment.
+Existing manually configured Linux targets remain supported. Creating a kit does not enable general administration or bypass repair approval. Simulated clients reject real enrollment.
 
 ## Python comes after connection
 

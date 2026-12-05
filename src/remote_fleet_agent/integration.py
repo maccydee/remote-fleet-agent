@@ -31,9 +31,7 @@ SOURCES = {
 }
 
 
-def launch_spec(
-    python, config, key=None, jobs=None, enable_maintenance=False, system=None
-):
+def launch_spec(python, config, key=None, jobs=None, system=None):
     cls = (
         PureWindowsPath if (system or platform.system()) == "Windows" else PurePosixPath
     )
@@ -52,8 +50,6 @@ def launch_spec(
         args += ["--key", key]
     if jobs:
         args += ["--jobs", jobs]
-    if enable_maintenance:
-        args += ["--enable-maintenance"]
     return {"command": python, "args": args}
 
 
@@ -98,7 +94,6 @@ def register(sub):
     config.add_argument("--key", type=Path)
     config.add_argument("--jobs", type=Path)
     config.add_argument("--directory", required=True, type=Path)
-    config.add_argument("--enable-maintenance", action="store_true")
     doctor = sub.add_parser(
         "doctor",
         help="Check the host and optional MCP simulation without contacting real endpoints",
@@ -232,7 +227,6 @@ def execute(args):
         str(args.config.expanduser().resolve()),
         str(args.key.expanduser().resolve()) if args.key else None,
         str(args.jobs.expanduser().resolve()) if args.jobs else None,
-        args.enable_maintenance,
     )
     out = args.directory.expanduser().resolve()
     if out.exists() and any(out.iterdir()):
@@ -247,7 +241,7 @@ def execute(args):
         atomic_text(folder / name, body)
     atomic_text(
         out / "READ-ME.txt",
-        "Generated for this execution host. Merge the selected entry into your AI client settings; preserve existing entries. Restart/reconnect the MCP client, then call describe_capabilities.\nDefault: audit-only. No private key contents, AI API keys or workspace owner tokens are embedded. Paths can still identify a private engagement: keep this folder private.\nThese are local stdio MCP settings, not hosted chat website integrations. The Python environment must remain installed at the generated command path.\n"
+        "Generated for this execution host. Merge the selected entry into your AI client settings; preserve existing entries. Restart/reconnect the MCP client, then call describe_capabilities.\nCapability follows the fleet configuration's own administration_enabled and maintenance_actions settings for this engagement. No private key contents, AI API keys or workspace owner tokens are embedded. Paths can still identify a private engagement: keep this folder private.\nThese are local stdio MCP settings, not hosted chat website integrations. The Python environment must remain installed at the generated command path.\n"
         + "".join(
             f"{p}: {SOURCES.get(p, 'Any MCP stdio client accepting command/args')}\n"
             for p in providers
@@ -258,7 +252,6 @@ def execute(args):
             {
                 "directory": str(out),
                 "providers": list(providers),
-                "audit_only": not args.enable_maintenance,
                 "settings_changed": False,
                 "host_os": platform.system(),
             },

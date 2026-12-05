@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
-from dataclasses import replace
 from functools import wraps
 from pathlib import Path
 
@@ -23,11 +22,9 @@ from remote_fleet_agent.workspace import EvidenceWorkspace
 def build_server(
     key_path: str, *, config: FleetConfig | None = None, job_dir: Path | None = None
 ) -> MCPServer:
-    """Build a fleet server; maintenance requires explicit engagement opt-in."""
+    """Build a fleet server; maintenance follows the engagement's own configuration."""
     if config is None and os.environ.get("REMOTE_FLEET_AGENT_CONFIG"):
         config = FleetConfig.load(os.environ["REMOTE_FLEET_AGENT_CONFIG"])
-    if config and os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-        config = replace(config, maintenance_actions=())
     folder = job_dir or Path(
         os.environ.get(
             "REMOTE_FLEET_AGENT_JOB_DIR",

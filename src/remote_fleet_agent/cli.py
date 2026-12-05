@@ -205,10 +205,6 @@ def main() -> None:
             parser.error(
                 "--key-path or REMOTE_FLEET_AGENT_KEY_PATH must identify an existing private key"
             )
-        if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-            from dataclasses import replace
-
-            config = replace(config, maintenance_actions=())
         if args.command == "maintenance":
             if args.mode == "preview":
                 if not args.host or not args.action or args.plan_id or args.digest:

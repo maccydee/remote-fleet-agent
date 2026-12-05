@@ -91,8 +91,6 @@ class MaintenanceManager:
         self.folder.mkdir(parents=True, exist_ok=True, mode=0o700)
 
     def _allowed(self, host, action):
-        if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-            raise ValueError("maintenance is disabled in audit-only mode")
         if action not in ACTIONS or action not in self.config.maintenance_actions:
             raise ValueError("maintenance action is not enabled for this engagement")
         approved = self.config.resolve(host)

@@ -54,10 +54,8 @@ def require_administration(service, actor: dict, client: str, names: list[str]):
     if not service.store.integrity:
         raise Denied("Journal integrity check failed; administration blocked")
     config = service.endpoint_permission(actor, client, names)
-    if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1" or (
-        not config.simulation and not config.administration_enabled
-    ):
-        raise Denied("Administration disabled or audit-only mode active")
+    if not config.simulation and not config.administration_enabled:
+        raise Denied("Administration disabled for this engagement")
     return config
 
 

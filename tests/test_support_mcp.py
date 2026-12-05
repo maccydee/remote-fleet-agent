@@ -231,12 +231,3 @@ def test_setup_profiles_include_no_token_contents_and_never_overwrite(
         support_mcp.generate_configs(client, folder)
 
 
-def test_support_bridge_honours_audit_only_without_loading_credentials(
-    tmp_path, monkeypatch
-):
-    monkeypatch.setenv("REMOTE_FLEET_AGENT_AUDIT_ONLY", "1")
-    client = support_mcp.WorkspaceClient(
-        "http://127.0.0.1:8877", tmp_path / "does-not-exist"
-    )
-    with pytest.raises(ValueError, match="Audit-only"):
-        client.call("/api/clients/test/support-cases/test/execute", {})

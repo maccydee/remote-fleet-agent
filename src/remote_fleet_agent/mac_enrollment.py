@@ -9,7 +9,6 @@ import hmac
 import io
 import ipaddress
 import json
-import os
 import re
 import secrets
 import shlex
@@ -158,10 +157,8 @@ class MacEnrollment:
         self.service.require_site(actor, client, site)
         entry = self.service.descriptor(client)
         config = self.service.config(client)
-        if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1" or config.simulation:
-            raise Denied(
-                "Real enrollment is disabled for simulated clients and audit-only mode."
-            )
+        if config.simulation:
+            raise Denied("Real enrollment is disabled for simulated clients.")
         if not entry.get("allow_collection") or not entry.get(
             "authorisation_reference"
         ):
@@ -177,8 +174,6 @@ class MacEnrollment:
 
     def create_client(self, actor, data):
         self.service.store.require(self.service.store.operator(actor["id"]), "*")
-        if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-            raise Denied("Enrollment disabled in audit-only mode.")
         client = data.get("client", "")
         reference = data.get("authorisation_reference", "")
         if (

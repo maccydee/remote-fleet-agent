@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from dataclasses import replace
 from pathlib import Path
 
 from remote_fleet_agent.config import FleetConfig
@@ -89,8 +88,6 @@ def execute(args):
     config = FleetConfig.load(
         args.config, require_known_hosts=args.command != "workspace"
     )
-    if os.environ.get("REMOTE_FLEET_AGENT_AUDIT_ONLY") == "1":
-        config = replace(config, maintenance_actions=())
     root = args.job_dir or Path.home() / ".remote-fleet-agent" / "jobs"
     if args.command == "workspace":
         workspace = EvidenceWorkspace(config, root)

@@ -310,14 +310,3 @@ async def test_two_plans_for_same_host_cannot_execute_concurrently(tmp_path):
         release.set()
         assert (await task)["status"] == "complete"
     assert not list(m.folder.glob("*.lock"))
-
-
-@pytest.mark.asyncio
-async def test_manager_rechecks_global_audit_only_before_any_endpoint_use(
-    tmp_path, monkeypatch
-):
-    m = manager(tmp_path)
-    monkeypatch.setenv("REMOTE_FLEET_AGENT_AUDIT_ONLY", "1")
-    with pytest.raises(ValueError, match="audit-only"):
-        await m.preview("pc", "clear_dns_cache")
-    m.connection.assert_not_awaited()

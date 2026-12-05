@@ -15,7 +15,7 @@ The controller binds a temporary HTTPS listener to the selected private IPv4 add
 
 Each kit contains a random single-use credential, valid for 30 minutes, and the controller's public TLS certificate. The Mac verifies that certificate before returning its identity. The controller uses the observed source address and verifies SSH against the returned Ed25519 key before saving the device. Existing host pins are preserved; conflicting enrollment stops for review. Revocation or controller shutdown closes an unused listener. Restarting the controller invalidates pending kits.
 
-Kits contain an enrollment secret. Keep them private, delete them after use and never commit them. They contain neither an engineer private key nor an operator access token. Enrollment is restricted to workspace owners and is blocked for simulated clients and audit-only mode.
+Kits contain an enrollment secret. Keep them private, delete them after use and never commit them. They contain neither an engineer private key nor an operator access token. Enrollment is restricted to workspace owners and is blocked for simulated clients.
 
 ## Access on the Mac
 

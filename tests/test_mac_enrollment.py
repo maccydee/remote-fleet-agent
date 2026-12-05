@@ -102,7 +102,7 @@ async def test_kit_is_native_private_executable_and_no_controller_secrets(enroll
             )
 
 
-async def test_roles_simulation_and_audit_only_are_enforced(enroll, monkeypatch):
+async def test_roles_and_simulation_are_enforced(enroll, monkeypatch):
     s, owner = enroll
     for role in ("manager", "technician", "observer"):
         actor, _ = s.store.add_operator(role, role, {"test-client": "*"}, owner)
@@ -114,9 +114,6 @@ async def test_roles_simulation_and_audit_only_are_enforced(enroll, monkeypatch)
     with pytest.raises(Denied):
         await make_kit(s, owner)
     save_json(entry["config"], config)
-    monkeypatch.setenv("REMOTE_FLEET_AGENT_AUDIT_ONLY", "1")
-    with pytest.raises(Denied):
-        await make_kit(s, owner)
 
 
 @pytest.mark.parametrize(

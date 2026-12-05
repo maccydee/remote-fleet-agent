@@ -308,11 +308,8 @@ def test_key_generation_needs_no_external_openssh(tmp_path, monkeypatch):
     )
 
 
-@pytest.mark.parametrize(
-    "enable,inherited,expected", [(False, "0", 21), (True, "0", 26), (True, "1", 21)]
-)
-async def test_launcher_preserves_audit_policy_and_ignores_inherited_engagement(
-    tmp_path, enable, inherited, expected
+async def test_launcher_follows_engagement_config_and_ignores_inherited_engagement(
+    tmp_path,
 ):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
@@ -335,11 +332,9 @@ async def test_launcher_preserves_audit_policy_and_ignores_inherited_engagement(
         str(config),
         str(tmp_path / "unused-fixture-key"),
         str(tmp_path / "jobs"),
-        enable,
     )
     env = {
         "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src"),
-        "REMOTE_FLEET_AGENT_AUDIT_ONLY": inherited,
         "REMOTE_FLEET_AGENT_CONFIG": str(tmp_path / "wrong-client.json"),
         "REMOTE_FLEET_AGENT_KEY_PATH": "wrong-inherited-key",
     }
@@ -348,4 +343,6 @@ async def test_launcher_preserves_audit_policy_and_ignores_inherited_engagement(
         ClientSession(read, write) as session,
     ):
         await session.initialize()
-        assert len((await session.list_tools()).tools) == expected
+        # The approved config's own maintenance_actions enables the maintenance
+        # tools; the inherited (wrong) engagement env vars must not apply.
+        assert len((await session.list_tools()).tools) == 26
