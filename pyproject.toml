@@ -13,7 +13,7 @@ dependencies = [
     # exists in the 2.x line (mcp.server.fastmcp.FastMCP was renamed/moved
     # there) - see docs/plans/EXECUTION-LOG.md A-006.
     "mcp>=2.3.0",
-    "asyncssh>=2.24.1",
+    "asyncssh>=2.24.2",
     "tzdata; sys_platform == 'win32'",
 ]
 
